@@ -42,7 +42,7 @@ if (!$mot) die('Mot introuvable.');
     </p>
     <p style="font-size:var(--taille-sm);color:var(--encre-doux);line-height:1.8;margin:0 0 2rem">
         Votre proposition a été transmise.<br>
-        Elle sera examinée avant d'être publiée dans le dictionnaire.<br>
+        Elle va maintenant être examinée par le comité de lecture. Elle pourra être corrigée, reformulée, complétée ou rapprochée d'une autre proposition avant une éventuelle publication sous la bannière du Dictionnaire imparfait.<br>
         <?php if (!empty($_GET['email'])): ?>
             Vous recevrez une notification à l'adresse indiquée.
         <?php endif; ?>

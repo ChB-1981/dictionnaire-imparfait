@@ -145,6 +145,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <label>Votre email <span style="font-size:var(--taille-xs);color:var(--brun-clair);font-style:italic;font-weight:normal">optionnel, si vous souhaitez une réponse</span></label>
         <input type="email" name="email" value="<?= h($_POST['email'] ?? '') ?>" placeholder="votre@email.fr">
+        <p style="font-size:var(--taille-xs);color:var(--brun-clair);line-height:1.6;margin-top:-.6rem">
+            Ces informations servent uniquement à traiter votre message et, si nécessaire, à vous répondre. Elles sont conservées au maximum douze mois après le dernier échange. <a href="confidentialite.php">En savoir plus</a>.
+        </p>
 
         <label>Votre message</label>
         <textarea name="message" required placeholder="Votre message…" style="min-height:140px"><?= h($message) ?></textarea>

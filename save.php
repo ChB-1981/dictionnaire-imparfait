@@ -14,6 +14,16 @@ $registresIds = $_POST['registres_experience']              ?? [];
 $emailContrib = filter_var(trim($_POST['email_contributeur'] ?? ''), FILTER_VALIDATE_EMAIL) ?: null;
 $consentEmail = !empty($_POST['consent_email']);
 if (!$consentEmail) $emailContrib = null;
+$acceptContribution = !empty($_POST['accept_contribution']);
+
+if (!$acceptContribution) {
+    http_response_code(400);
+    die('Vous devez accepter les conditions de contribution pour envoyer votre proposition.');
+}
+if (!empty($_POST['email_contributeur']) && (!$emailContrib || !$consentEmail)) {
+    http_response_code(400);
+    die('Une adresse email valide et votre consentement sont nécessaires pour recevoir les notifications.');
+}
 
 if (!$mot || !$type || !$etymologie || !$definition1 || !$registre1 || !$exemple) {
     http_response_code(400);

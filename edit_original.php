@@ -111,6 +111,10 @@ $hasPrerempli = $fromSuggestions && (
 <form method="post" action="update_original.php">
 <div class="card">
 
+    <p class="info-suggestion">
+        Vous pouvez encore modifier librement votre proposition. Après sa transmission au comité de lecture, vous ne pourrez plus intervenir directement ; le comité pourra néanmoins la corriger, la reformuler, la compléter ou la rapprocher d'une autre proposition avant une éventuelle publication.
+    </p>
+
     <?php if ($hasPrerempli): ?>
         <p class="info-suggestion">
             Les champs marqués <span class="prerempli-badge">suggestion</span> ont été pré-remplis avec les reformulations proposées.

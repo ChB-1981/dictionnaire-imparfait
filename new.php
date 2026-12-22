@@ -98,6 +98,26 @@ $registres = get_all_experience_registers($pdo);
             .page-header-actions { width: 100%; }
             .page-header-actions .btn { flex: 1; text-align: center; }
         }
+        /* Identité visuelle commune */
+        .page-identite {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .page-embleme {
+            display: block;
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            flex: 0 0 auto;
+            transform: translateY(-4px);
+        }
+        .page-identite-texte { min-width: 0; }
+        @media (max-width: 600px) {
+            .page-embleme { width: 42px; height: 42px; }
+        }
     </style>
 
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -111,9 +131,12 @@ $registres = get_all_experience_registers($pdo);
 <div class="container">
 
 <header class="page-header">
-    <div>
-        <h1 class="page-titre">Dictionnaire <span class="page-titre-imparfait">imparfait</span></h1>
-        <p class="page-sous-titre">Pour habiter le monde autrement.</p>
+    <div class="page-identite">
+        <img src="Logo_DI.png" class="page-embleme" alt="" width="50" height="50">
+        <div class="page-identite-texte">
+            <h1 class="page-titre">Dictionnaire <span class="page-titre-imparfait">imparfait</span></h1>
+            <p class="page-sous-titre">Pour habiter le monde autrement.</p>
+        </div>
     </div>
     <?php $navPage = 'new'; include __DIR__ . '/nav.php'; ?>
 </header>
@@ -168,8 +191,8 @@ $registres = get_all_experience_registers($pdo);
             <button type="button" class="info-btn" onclick="toggleInfo('info-type-entree')"><em>i</em></button>
         </div>
         <div class="info-panel" id="info-type-entree">
-            <p><strong>Inventé :</strong> le mot est créé de toutes pièces, il n'existe pas en français ni dans une autre langue. <em>Ex. bourniller, grésilonde, chronoclie.</em></p>
-            <p><strong>Réactivé :</strong> le mot existe en français, mais vous lui proposez un sens nouveau et distinct du sens courant. <em>Ex. habitabilité au sens de Morizot, où le sens technique de norme de logement est dépassé vers une notion philosophique.</em></p>
+            <p><strong>Inventé :</strong> le mot est créé de toutes pièces, il n'existe pas en français ni dans une autre langue. <em>Ex. bourniller, grésilonde.</em></p>
+            <p><strong>Réactivé :</strong> le mot existe en français, mais vous lui proposez un sens nouveau et distinct du sens courant. <em>Ex. habitabilité au sens de Baptiste Morizot, où le sens technique de norme de logement est dépassé vers une notion philosophique.</em></p>
             <p><strong>Importé :</strong> le mot est emprunté à une autre langue, francisé ou non, et n'a pas d'équivalent en français. <em>Ex. komorebi (japonais), köttskam (suédois), hugotter (tagalog).</em></p>
             <p><strong>Ressuscité :</strong> le mot a existé en vieux français ou en français classique, est tombé en désuétude, et vous le remettez en circulation avec son sens d'origine ou un sens proche.</p>
         </div>
@@ -279,6 +302,20 @@ $registres = get_all_experience_registers($pdo);
             placeholder="Ex. Marion avait fini par aimer ce mot, imparfait, comme on aime quelqu'un pour ce qui lui manque."></textarea>
     </div>
 
+    <!-- ══ Conditions de contribution ══ -->
+    <div class="form-section">
+        <p class="form-section-titre">Conditions de contribution</p>
+        <p style="font-size:var(--taille-xs);color:var(--encre-doux);line-height:1.7;margin:0 0 .75rem">
+            La soumission d'une proposition ne garantit pas sa publication et ne donne aucun droit de décision sur le Dictionnaire imparfait ou sur son orientation éditoriale.
+        </p>
+        <div style="display:flex;align-items:flex-start;gap:.6rem">
+            <input type="checkbox" name="accept_contribution" id="accept_contribution" value="1" required style="margin-top:.25rem;flex-shrink:0">
+            <label for="accept_contribution" style="font-size:var(--taille-xs);color:var(--encre-doux);line-height:1.65;cursor:pointer;margin:0">
+                Je confirme être à l'origine de cette proposition ou disposer des droits nécessaires pour la soumettre. J'accepte qu'elle soit examinée, corrigée, reformulée, complétée ou fusionnée avec d'autres propositions par le comité de lecture puis, si elle est retenue, publiée sans attribution individuelle sous la bannière du Dictionnaire imparfait et diffusée sous <a href="licence.php" target="_blank" rel="noopener">Licence Ouverte 2.0</a>. <span class="requis">*</span>
+            </label>
+        </div>
+    </div>
+
     <!-- ══ Notification ══ -->
     <div class="form-section">
         <p class="form-section-titre">Être notifié <span style="font-weight:normal;font-style:italic;text-transform:none;letter-spacing:0">optionnel</span></p>
@@ -287,8 +324,7 @@ $registres = get_all_experience_registers($pdo);
         <div style="margin-top:.5rem;display:flex;align-items:flex-start;gap:.6rem">
             <input type="checkbox" name="consent_email" id="consent_email" value="1" style="margin-top:.2rem;flex-shrink:0">
             <label for="consent_email" style="font-size:var(--taille-xs);color:var(--encre-doux);line-height:1.6;cursor:pointer;margin:0">
-                J'accepte que mon adresse email soit utilisée uniquement pour être informé du statut de ma proposition.
-                Elle ne sera pas conservée au-delà de cette notification et ne sera jamais partagée.
+                J'accepte que mon adresse email soit utilisée pour m'informer du traitement de ma proposition et, si nécessaire, échanger pendant sa relecture. Elle est réservée au responsable du projet et aux membres habilités du comité de lecture. Elle sera supprimée trois mois après la décision définitive et, au plus tard, deux ans après l'envoi. Je peux retirer mon consentement à tout moment. <a href="confidentialite.php" target="_blank" rel="noopener">En savoir plus</a>.
             </label>
         </div>
     </div>

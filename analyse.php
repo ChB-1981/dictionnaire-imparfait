@@ -560,7 +560,7 @@ function suggestion_titre(string $key): string {
 
     <?php elseif ($mot['statut'] === 'en_attente'): ?>
         <p style="font-size:var(--taille-sm);color:var(--encre-doux);line-height:1.6;margin:0 0 1rem">
-            Ce mot est en attente de validation éditoriale. Vous ne pouvez plus le modifier.
+            Ce mot est en attente de validation éditoriale. Vous ne pouvez plus le modifier directement ; le comité de lecture peut encore le retravailler avant de décider de sa publication.
         </p>
 
     <?php elseif ($mot['statut'] === 'finalise'): ?>
@@ -613,12 +613,12 @@ function suggestion_titre(string $key): string {
             <?php endif; ?>
         <?php else: ?>
             <p style="font-size:var(--taille-sm);color:var(--encre-doux);line-height:1.6;margin:0 0 1rem">
-                Le mot est solide. Vous pouvez le soumettre à la validation éditoriale.
+                Le mot est solide. Vous pouvez le transmettre au comité de lecture. Cette étape ne garantit pas sa publication ; le comité pourra encore le modifier pour préserver la cohérence du dictionnaire.
             </p>
             <div class="actions-bloc">
                 <form method="post" action="finalize.php" style="margin:0">
                     <input type="hidden" name="id" value="<?= h($id) ?>">
-                    <button class="btn" type="submit">Soumettre pour validation</button>
+                    <button class="btn" type="submit">Transmettre au comité de lecture</button>
                 </form>
                 <?php if (!$hasSugg): ?>
                     <a class="btn secondary" href="edit_original.php?id=<?= h($id) ?>">Affiner encore</a>
