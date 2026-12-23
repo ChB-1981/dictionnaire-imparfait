@@ -27,6 +27,14 @@ if (!in_array($typeEntree, ['invente','reactive','importe','ressuscite'], true))
 
 try {
     $pdo = db($config);
+    $pdo->beginTransaction();
+    $verif = $pdo->prepare("SELECT statut FROM dictionnaire_mots WHERE id = :id FOR UPDATE");
+    $verif->execute([':id' => $id]);
+    if ($verif->fetchColumn() !== 'brouillon') {
+        $pdo->rollBack();
+        http_response_code(409);
+        die('Cette proposition ne peut plus être modifiée ici.');
+    }
     $pdo->prepare("
         UPDATE dictionnaire_mots SET
             mot_original           = :mot,
@@ -42,7 +50,7 @@ try {
             score_total            = NULL,
             statut                 = 'brouillon',
             updated_at             = NOW()
-        WHERE id = :id
+        WHERE id = :id AND statut = 'brouillon'
     ")->execute([
         ':mot'         => $mot,
         ':type'        => $type,
@@ -56,9 +64,11 @@ try {
         ':id'          => $id,
     ]);
     sync_word_registers($pdo, $id, $registresIds);
+    $pdo->commit();
     header('Location: analyse.php?id=' . $id);
     exit;
 } catch (Throwable $e) {
+    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     error_log('update_original.php: ' . $e->getMessage());
     die("Erreur : " . $e->getMessage());
 }

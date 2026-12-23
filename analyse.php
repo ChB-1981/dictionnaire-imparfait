@@ -10,6 +10,13 @@ define('SEUIL_HAUT', 16);
 
 $id        = (int) ($_GET['id'] ?? 0);
 $modeAdmin = !empty($_GET['admin']);
+if ($modeAdmin) {
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    if (empty($_SESSION['admin_ok'])) {
+        http_response_code(403);
+        die('Accès réservé à l’administration.');
+    }
+}
 if (!$id) die('ID manquant.');
 
 $pdo  = db($config);
@@ -17,6 +24,35 @@ $stmt = $pdo->prepare('SELECT * FROM dictionnaire_mots WHERE id = :id');
 $stmt->execute([':id' => $id]);
 $mot  = $stmt->fetch();
 if (!$mot) die('Mot introuvable.');
+
+// Une proposition déjà transmise sans IA ne doit jamais déclencher une analyse,
+// y compris lorsqu'un lien d'administration pointe vers cette page.
+if ($mot['statut'] !== 'brouillon' && empty($mot['suggestions_ia'])) {
+    if (!$modeAdmin && $mot['statut'] === 'en_attente' && ($mot['decision_editoriale'] ?? '') !== 'refuse') {
+        header('Location: confirmation.php?id=' . $id);
+        exit;
+    }
+    if (!$modeAdmin && $mot['statut'] === 'finalise') {
+        header('Location: dictionnaire.php');
+        exit;
+    }
+    ?>
+    <!doctype html>
+    <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Proposition sans analyse IA — Dictionnaire imparfait</title>
+    <link rel="stylesheet" href="style.css"></head>
+    <body><div class="container"><div class="card" style="margin-top:2rem">
+        <h1 style="font-size:1.25rem;font-weight:normal">Proposition sans analyse IA</h1>
+        <p>Cette proposition a été transmise sans analyse ni score. Elle relève de la décision éditoriale.</p>
+        <?php if ($modeAdmin): ?>
+            <a class="btn secondary" href="admin.php">Retour à l'administration</a>
+        <?php else: ?>
+            <a class="btn secondary" href="dictionnaire.php">Lire le dictionnaire</a>
+        <?php endif; ?>
+    </div><?php include __DIR__ . '/footer.php'; ?></div></body></html>
+    <?php
+    exit;
+}
 
 // Majuscule automatique sur la première lettre
 if (!empty($mot['mot_original'])) {
@@ -558,6 +594,9 @@ function suggestion_titre(string $key): string {
             <a class="btn secondary" href="admin.php">Retour à l'administration</a>
         </div>
 
+    <?php elseif (($mot['decision_editoriale'] ?? '') === 'refuse'): ?>
+        <p>Cette proposition n'a pas été retenue. Vous pouvez proposer un autre mot.</p>
+        <a class="btn secondary" href="new.php">Proposer un autre mot</a>
     <?php elseif ($mot['statut'] === 'en_attente'): ?>
         <p style="font-size:var(--taille-sm);color:var(--encre-doux);line-height:1.6;margin:0 0 1rem">
             Ce mot est en attente de validation éditoriale. Vous ne pouvez plus le modifier directement ; le comité de lecture peut encore le retravailler avant de décider de sa publication.

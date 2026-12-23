@@ -74,6 +74,19 @@ $registres = get_all_experience_registers($pdo);
         }
         .form-actions { padding-top: 1.5rem; border-top: 1px solid var(--bordure); margin-top: 0.5rem; }
         .form-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+         .submission-choice { border:0; padding:0; margin:0 0 1rem; min-width:0; }
+        .submission-choice legend { font-size:1.05rem; color:var(--encre); margin-bottom:.8rem; }
+        .submission-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+        .submission-option { display:flex; align-items:flex-start; gap:.65rem; padding:1rem;
+            border:1px solid var(--bordure-2); border-radius:var(--rayon); background:var(--fond-carte);
+            cursor:pointer; margin:0; font-weight:normal; box-sizing:border-box; }
+        .submission-option:hover, .submission-option:focus-within { border-color:var(--brun); }
+        .submission-option:has(input:checked) { border-color:var(--encre); background:var(--fond-doux); }
+        .submission-option input { width:auto; flex:0 0 auto; margin:.2rem 0 0; accent-color:var(--brun); }
+        .submission-option strong { display:block; font-size:var(--taille-sm); margin-bottom:.35rem; color:var(--encre); }
+        .submission-option span span { display:block; font-size:var(--taille-xs); line-height:1.6; color:var(--encre-doux); }
+        .submission-note { font-size:var(--taille-xs); line-height:1.6; color:var(--encre-doux); margin:.8rem 0 1rem; }
+        @media(max-width:600px) { .submission-options { grid-template-columns:1fr; } .form-actions .btn { width:100%; } }
         .analyse-loading {
             display: none; font-size: var(--taille-xs); color: var(--brun);
             font-style: italic; margin-top: .5rem;
@@ -331,8 +344,22 @@ $registres = get_all_experience_registers($pdo);
 
     <!-- ══ Actions ══ -->
     <div class="form-actions">
-        <button type="submit" class="btn" id="btn-analyser">Lancer l'analyse</button>
-        <p class="analyse-loading" id="msg-loading">Analyse en cours, cela peut prendre quelques secondes…</p>
+        <fieldset class="submission-choice">
+            <legend>Comment souhaitez-vous soumettre votre mot ?</legend>
+            <div class="submission-options">
+                <label class="submission-option">
+                    <input type="radio" name="mode_soumission" value="ia" required>
+                    <span><strong>Affiner avec l'IA</strong><span>Obtenir une analyse et, si nécessaire, des suggestions avant de transmettre votre proposition.</span></span>
+                </label>
+                <label class="submission-option">
+                    <input type="radio" name="mode_soumission" value="direct" required>
+                    <span><strong>Soumettre directement</strong><span>Transmettre votre proposition telle quelle, sans analyse ni suggestion de l'IA.</span></span>
+                </label>
+            </div>
+        </fieldset>
+        <p class="submission-note">Dans les deux cas, votre proposition est destinée au comité de lecture, qui reste seul décisionnaire de sa publication.</p>
+        <button type="submit" class="btn" id="btn-analyser">Continuer</button>
+        <p class="analyse-loading" id="msg-loading" role="status"></p>
     </div>
 
 </div>
@@ -346,7 +373,7 @@ ob_end_clean();
 $promptAffiche = preg_replace('/\{\$[^}]+\}/', '…', is_string($promptTexteLocal) ? $promptTexteLocal : '');
 ?>
 <p style="font-size:var(--taille-xs);color:var(--brun-clair);font-style:italic;margin-top:1.5rem;margin-bottom:.3rem">
-    L'analyse est réalisée par <strong style="font-style:normal;color:var(--encre-doux)"><?= h($config['openai']['model']) ?></strong> d'OpenAI.
+    Si vous choisissez l'analyse, celle-ci est réalisée par <strong style="font-style:normal;color:var(--encre-doux)"><?= h($config['openai']['model']) ?></strong> d'OpenAI.
 </p>
 <button type="button" class="prompt-toggle" id="btn-prompt-new" onclick="togglePrompt(this, 'prompt-new')">Voir les critères d'analyse →</button>
 <div class="prompt-bloc" id="prompt-new">
@@ -364,10 +391,11 @@ function togglePrompt(btn, id) {
     btn.textContent = (ouvert ? 'Masquer les critères d\'analyse ←' : 'Voir les critères d\'analyse →') + (v ? ' v' + v : '');
 }
 
-function lancerAnalyse() {
-    document.getElementById('msg-loading').style.display = 'block';
-    document.getElementById('btn-analyser').style.opacity = '0.5';
-    document.getElementById('btn-analyser').style.pointerEvents = 'none';
+function afficherEnvoi(mode) {
+    var msg = document.getElementById('msg-loading');
+    msg.textContent = mode === 'ia' ? 'Analyse en cours, cela peut prendre quelques secondes…' : 'Transmission de votre proposition…';
+    msg.style.display = 'block';
+    document.getElementById('btn-analyser').disabled = true;
 }
 
 window.addEventListener('DOMContentLoaded', function() {
@@ -378,7 +406,14 @@ window.addEventListener('DOMContentLoaded', function() {
     }
     gererGenre(document.getElementById('champ-type').value);
 
-    document.querySelector('form').addEventListener('submit', function(e) {
+    var formulaire = document.querySelector('form');
+    var bouton = document.getElementById('btn-analyser');
+    formulaire.querySelectorAll('input[name="mode_soumission"]').forEach(function(option) {
+        option.addEventListener('change', function() {
+            bouton.textContent = this.value === 'ia' ? "Lancer l'analyse" : 'Transmettre au comité de lecture';
+        });
+    });
+    formulaire.addEventListener('submit', function(e) {
         var email   = document.querySelector('input[name="email_contributeur"]');
         var consent = document.getElementById('consent_email');
 
@@ -390,8 +425,17 @@ window.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        lancerAnalyse();
+        var choix = formulaire.querySelector('input[name="mode_soumission"]:checked');
+        if (choix) afficherEnvoi(choix.value);
     });
+});
+
+window.addEventListener('pageshow', function() {
+    var bouton = document.getElementById('btn-analyser');
+    var choix = document.querySelector('input[name="mode_soumission"]:checked');
+    bouton.disabled = false;
+    bouton.textContent = !choix ? 'Continuer' : (choix.value === 'ia' ? "Lancer l'analyse" : 'Transmettre au comité de lecture');
+    document.getElementById('msg-loading').style.display = 'none';
 });
 
 function toggleInfo(id) {

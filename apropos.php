@@ -192,7 +192,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
     <ul>
         <li><strong>L'être avant l'avoir :</strong> les mots de ce dictionnaire cherchent moins à désigner des objets qu'à exprimer des sensations, des perceptions et des manières d'habiter le monde.</li>
-        <li><strong>L'humain avant la machine :</strong> l'intelligence artificielle générative est utilisée : c'est un parti pris. L'outil analyse et suggère mais ne décide pas. La création comme la validation demeurent humaines.</li>
+        <li><strong>L'humain avant la machine :</strong> l'intelligence artificielle générative est proposée comme un accompagnement facultatif. L'outil analyse et suggère, mais ne décide pas. La création comme la validation demeurent humaines.</li>
         <li><strong>Le mot avant le nom :</strong> aucun compte, aucune signature, aucune attribution individuelle. Les propositions retenues rejoignent un corpus commun, publié sous la seule bannière du Dictionnaire imparfait. Elles peuvent être relues et retravaillées afin de préserver la cohérence de l'ensemble.</li>
     </ul>
     
@@ -244,9 +244,9 @@ window.addEventListener('DOMContentLoaded', function() {
     </ul>
 
     <!-- ── 5. Comment fonctionne l'analyse ── -->
-    <h2>Comment fonctionne l'analyse</h2>
+    <h2>Comment fonctionne l'analyse facultative</h2>
 
-    <p>Chaque proposition est soumise à un modèle de langage instruit pour se comporter comme un lexicographe. Des reformulations peuvent être proposées lorsque certaines définitions, formulations ou étymologies paraissent fragiles ou imprécises.</p>
+    <p>Vous pouvez transmettre votre mot directement au comité de lecture, sans aucun recours à l'intelligence artificielle. Si vous choisissez l'analyse, votre proposition est soumise à un modèle de langage instruit pour se comporter comme un lexicographe. Des reformulations peuvent être proposées lorsque certaines définitions, formulations ou étymologies paraissent fragiles ou imprécises.</p>
 
     <p>L'analyse repose sur trois dimensions.</p>
 
@@ -256,7 +256,7 @@ window.addEventListener('DOMContentLoaded', function() {
         <li><strong>L'utilité lexicographique (noté sur 10).</strong> Le mot permet-il réellement de nommer une nuance du vécu, une perception ou une expérience encore peu formulée dans la langue ?</li>
     </ul>
 
-    <p>Un mot peut être soumis à la validation éditoriale à partir de 16 points, sans critère à zéro et sans blocage de conformité. La personne qui le propose peut le modifier autant de fois qu'elle le souhaite avant l'envoi définitif. Une fois transmise, la proposition ne peut plus être modifiée directement par cette personne ; elle peut toutefois être retravaillée par le comité de lecture.</p>
+    <p>Dans le parcours avec IA, un mot peut être soumis à la validation éditoriale à partir de 16 points, sans critère à zéro et sans blocage de conformité. Dans le parcours direct, aucun score n'est requis : les mêmes critères éditoriaux sont appréciés par le comité de lecture. La personne qui le propose peut le modifier autant de fois qu'elle le souhaite avant l'envoi définitif. Une fois transmise, la proposition ne peut plus être modifiée directement par cette personne ; elle peut toutefois être retravaillée par le comité de lecture.</p>
 
     <p>Aucune suggestion de l'intelligence artificielle ne sera formulée pour les propositions farfelues (mots imprononçables, écrits au hasard, etc.).</p>
     <p>Aucune suggestion de l'intelligence artificielle ne sera formulée pour les propositions qui remplissent tous les critères de conformité et atteignent la note de 20/20.</p>
@@ -295,7 +295,7 @@ $promptAffiche      = preg_replace('/\{\$[^}]+\}/', '…', $promptTexteApropos);
     <!-- ── 8. Consommation ── -->
     <h2>Consommation</h2>
 
-    <p>Le site appelle l'API du modèle chaque fois qu'un mot est proposé. Un mot validé nécessite a minima une analyse. Voici ce que représente une analyse avec les hypothèses retenues.</p>
+    <p>Le site appelle l'API du modèle uniquement lorsqu'une analyse est demandée. Une proposition directe ne génère aucun appel à ce service. Voici ce que représente une analyse avec les hypothèses retenues.</p>
 
     <?php
     $tokensEntree = 1500; $tokensSortie = 800; $tokensTotal = $tokensEntree + $tokensSortie;
@@ -320,7 +320,7 @@ $promptAffiche      = preg_replace('/\{\$[^}]+\}/', '…', $promptTexteApropos);
     <?php if ($nbMots > 0): ?>
     <p><strong>Estimation pour les <?= $nbMots ?> mot<?= $nbMots > 1 ? 's' : '' ?> au dictionnaire</strong></p>
     <p style="font-size:var(--taille-xs);color:var(--brun-clair);font-style:italic;margin-top:-.4rem;margin-bottom:.75rem">
-        Hypothèse : 2 analyses par mot validé en moyenne (proposition initiale + au moins une révision).
+        Scénario indicatif : si tous les mots publiés avaient fait l'objet de deux analyses chacun. Il ne s'agit pas d'une mesure de la consommation réelle.
     </p>
     <ul>
         <li>Nombre d'analyses estimé : ~<?= $nbAnalyses ?>.</li>

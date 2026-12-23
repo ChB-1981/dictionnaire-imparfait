@@ -44,27 +44,35 @@ try {
         die('Score insuffisant pour soumettre ce mot (minimum 16/20).');
     }
 
-    $pdo->prepare("
+    $stmt = $pdo->prepare("
         UPDATE dictionnaire_mots
-        SET statut = 'en_attente', updated_at = NOW()
-        WHERE id = :id
-    ")->execute([':id' => $id]);
+        SET statut = 'en_attente', decision_editoriale = 'a_statuer', updated_at = NOW()
+        WHERE id = :id AND statut = 'brouillon'
+    ");
+    $stmt->execute([':id' => $id]);
+    if ($stmt->rowCount() !== 1) die('Cette proposition a déjà été transmise.');
 
     // ── Notifier l'éditeur ──
     $emailEditeur = $config['contact']['email'] ?? '';
     if ($emailEditeur) {
-        $sujet = '[Dictionnaire imparfait] Nouvelle proposition à valider : ' . $mot['mot_original'];
+        $sujet = '[Dictionnaire imparfait] Nouvelle proposition à valider : ' . str_replace(["\r", "\n"], ' ', $mot['mot_original']);
         $corps  = "Un nouveau mot a été soumis et attend votre validation.\n\n"
                 . "Mot : " . $mot['mot_original'] . "\n"
                 . "Type : " . $mot['type_original'] . "\n"
                 . "Score : " . $mot['score_total'] . "/20\n\n"
-                . "Voir l'analyse : https://" . $_SERVER['HTTP_HOST'] . "/analyse.php?id=" . $id . "&admin=1\n"
-                . "Page d'administration : https://" . $_SERVER['HTTP_HOST'] . "/admin.php";
-        $entetes = "From: noreply@" . $_SERVER['HTTP_HOST'] . "\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-        mail($emailEditeur, $sujet, $corps, $entetes);
+                . "Voir l'analyse : https://dictionnaireimparfait.fr/analyse.php?id=" . $id . "&admin=1\n"
+                . "Page d'administration : https://dictionnaireimparfait.fr/admin.php";
+        $entetes = "From: noreply@dictionnaireimparfait.fr\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+        try {
+            if (!mail($emailEditeur, $sujet, $corps, $entetes)) {
+                error_log('finalize.php : notification éditeur non envoyée pour le mot ' . $id);
+            }
+        } catch (Throwable $mailError) {
+            error_log('finalize.php : notification éditeur impossible pour le mot ' . $id);
+        }
     }
 
-    header('Location: confirmation.php?id=' . $id);
+    header('Location: confirmation.php?id=' . $id . (!empty($mot['email_contributeur']) ? '&email=1' : ''));
     exit;
 
 } catch (Throwable $e) {

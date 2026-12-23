@@ -9,6 +9,10 @@ $stmt = $pdo->prepare('SELECT * FROM dictionnaire_mots WHERE id = :id');
 $stmt->execute([':id' => $id]);
 $mot  = $stmt->fetch();
 if (!$mot) die('Mot introuvable.');
+if ($mot['statut'] !== 'brouillon') {
+    http_response_code(409);
+    die('Cette proposition a déjà été transmise et ne peut plus être modifiée ici.');
+}
 
 $registres = get_all_experience_registers($pdo);
 $selected  = get_word_register_ids($pdo, $id);
